@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxy Rebirths — Mechanic 1</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    color: #e9f0ff;
+    background: linear-gradient(180deg,#020617 0%, #071329 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 { margin: 0; padding: 12px 0; font-size: 24px; }
+  .hud { display: flex; gap: 20px; margin-bottom: 20px; font-size: 16px; }
+  .center { display: flex; gap: 24px; align-items: center; }
+  #clickBtn {
+    width: 220px; height: 220px;
+    border-radius: 20px; border: none; font-size: 20px;
+    background: radial-gradient(circle at 30% 30%, #ffd86b, #ff6b6b);
+    box-shadow: 0 6px 24px rgba(255,107,107,0.18);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  #clickBtn:active { transform: translateY(1px); }
+  .click-anim { transform: scale(1.08); }
+  .controls { display: flex; flex-direction: column; gap: 8px; }
+  .smallBtn {
+    padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer;
+    background: #2b6cb0; color: #fff;
+  }
+  .resetBtn {
+    background: #8b0000;
+  }
+  .footer { margin-top: 24px; opacity: 0.8; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<h1>Galaxy Rebirths — Demo (Mechanic 1)</h1>
+
+<div class="hud">
+  <div>Stardust: <strong id="stardustDisplay">0</strong></div>
+  <div>Click Power: <strong id="clickPowerDisplay">1</strong></div>
+  <div>Clicks: <strong id="clicksDisplay">0</strong></div>
+</div>
+
+<div class="center">
+  <button id="clickBtn">✦ Gather ✦</button>
+  <div class="controls">
+    <button class="smallBtn" id="buyPowerBtn">Buy Click Power</button>
+    <div style="margin-top:8px;font-size:12px;color:#ccc;">Next cost: <span id="nextCost">10</span> Stardust</div>
+    <button class="smallBtn resetBtn" id="resetBtn" style="margin-top:12px;">Reset</button>
+  </div>
+</div>
+
+<div class="footer">
+  Mechanic 1 implemented: Click / Tap gather with persistent state and a small upgrade.
+</div>
+
+<script>
+  let stardust = Number(localStorage.getItem("gr_stardust")) || 0;
+  let clickPower = Number(localStorage.getItem("gr_clickPower")) || 1;
+  let clicks = Number(localStorage.getItem("gr_clicks")) || 0;
+
+  const stardustDisplay = document.getElementById("stardustDisplay");
+  const clickPowerDisplay = document.getElementById("clickPowerDisplay");
+  const clicksDisplay = document.getElementById("clicksDisplay");
+  const nextCostDisplay = document.getElementById("nextCost");
+  const clickBtn = document.getElementById("clickBtn");
+
+  function fmt(n) {
+    if (n >= 1e12) return (n / 1e12).toFixed(2) + "T";
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(2) + "K";
+    return Math.round(n);
+  }
+
+  function updateDisplay() {
+    stardustDisplay.textContent = fmt(stardust);
+    clickPowerDisplay.textContent = clickPower;
+    clicksDisplay.textContent = clicks;
+    nextCostDisplay.textContent = Math.floor(10 * Math.pow(2, clickPower - 1));
+  }
+
+  function saveState() {
+    localStorage.setItem("gr_stardust", stardust);
+    localStorage.setItem("gr_clickPower", clickPower);
+    localStorage.setItem("gr_clicks", clicks);
+  }
+
+  clickBtn.addEventListener("click", () => {
+    stardust += clickPower;
+    clicks++;
+    saveState();
+    updateDisplay();
+    clickBtn.classList.add("click-anim");
+    setTimeout(() => clickBtn.classList.remove("click-anim"), 120);
+  });
+
+  document.getElementById("buyPowerBtn").addEventListener("click", () => {
+    const cost = Math.floor(10 * Math.pow(2, clickPower - 1));
+    if (stardust >= cost) {
+      stardust -= cost;
+      clickPower++;
+      saveState();
+      updateDisplay();
+    }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("Reset stardust and click upgrades?")) return;
+    stardust = 0;
+    clickPower = 1;
+    clicks = 0;
+    localStorage.removeItem("gr_stardust");
+    localStorage.removeItem("gr_clickPower");
+    localStorage.removeItem("gr_clicks");
+    updateDisplay();
+  });
+
+  updateDisplay();
+</script>
+
+</body>
+</html>
